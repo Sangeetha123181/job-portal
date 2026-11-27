@@ -1,0 +1,11 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    validate-on-migrate: true
+
+server:
+  error:
+    include-message: never

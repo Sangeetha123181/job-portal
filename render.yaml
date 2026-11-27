@@ -1,0 +1,49 @@
+databases:
+  - name: talentbridge-db
+    databaseName: talentbridge
+    user: talentbridge
+    plan: basic-256mb
+    region: oregon
+
+services:
+  - type: web
+    name: talentbridge
+    runtime: docker
+    plan: starter
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    disk:
+      name: resumes
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: production
+      - key: DB_HOST
+        fromDatabase:
+          name: talentbridge-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: talentbridge-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: talentbridge-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: talentbridge-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: talentbridge-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: CORS_ALLOWED_ORIGINS
+        value: ""
