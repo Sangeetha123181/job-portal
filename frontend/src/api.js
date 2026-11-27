@@ -21,15 +21,29 @@ export async function api(path, options = {}) {
   if (options.body && !(options.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-    body: options.body && !(options.body instanceof FormData)
-      ? JSON.stringify(options.body)
-      : options.body
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers,
+      body: options.body && !(options.body instanceof FormData)
+        ? JSON.stringify(options.body)
+        : options.body
+    });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error("Cannot reach the job service. Start the backend and PostgreSQL with `docker compose up --build`.");
+    }
+    throw error;
+  }
   if (!response.ok) {
-    const body = await response.json().catch(() => null);
+    const contentType = response.headers.get("content-type") || "";
+    const body = contentType.includes("application/json")
+      ? await response.json().catch(() => null)
+      : null;
+    if (response.status >= 500 && !body?.message) {
+      throw new Error(`The job service returned an error (${response.status}). Check the backend and PostgreSQL logs.`);
+    }
     throw new Error(body?.message || `Request failed (${response.status}).`);
   }
   if (response.status === 204) return null;
