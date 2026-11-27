@@ -99,7 +99,7 @@ class MarketplaceFlowTest {
         mockMvc.perform(patch("/api/employer/applications/{id}/status", applicationId)
                         .header("Authorization", bearer(employerToken))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""{"status":"INTERVIEW"}"""))
+                        .content("{\"status\":\"INTERVIEW\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("INTERVIEW"));
 
